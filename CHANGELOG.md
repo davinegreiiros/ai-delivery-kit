@@ -3,6 +3,27 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-10
+
+### Adicionado
+- `kit-sdd`: **modo enxuto** para risco baixo/médio — um único `spec.md` (`assets/spec-lite.md`)
+  com spec, plano, tarefas e evidências; o fluxo de quatro arquivos fica para risco alto.
+- `kit-sdd`: **trilha de migração** (`references/migration.md`) para reescritas e trocas de
+  stack/SDK, em front-end ou backend — uma spec, inventário, mapa de equivalências e lotes.
+- `check_specs.py` aceita os formatos enxuto (seções no `spec.md`) e de migração (`migration.md`).
+- Packs: React Native/Expo, iOS nativo, Android nativo e front-end web; pack Flutter ampliado
+  (testes afetados, critérios de tela, acessibilidade, golden, migrações comuns).
+- Harness para Claude Code em `kit-project-bootstrap/assets/harness/`: `app-orchestrator`,
+  `app-scout`, `app-builder`, `app-verifier` e a seção do `CLAUDE.md`; novo passo no bootstrap.
+- Hooks opcionais do harness (`assets/harness/hooks/guard.py` + `settings.json`): bloqueiam
+  edição de arquivos gerados e de segredos e formatam o arquivo editado com o formatador da stack.
+- `validate_kit.py` valida o frontmatter dos templates do harness.
+
+### Alterado
+- `kit-sdd` orienta a rodar só os testes afetados durante a iteração e a delegar a leitura do
+  código a subagentes, trazendo só o resumo — menos tokens por mudança.
+- Template `AGENTS.md` ganha as linhas "Testes afetados" e "Análise estática / tipos".
+
 ## [1.0.1] - 2026-11-07
 
 ### Corrigido

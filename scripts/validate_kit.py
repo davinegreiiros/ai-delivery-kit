@@ -8,6 +8,8 @@ Verifica:
 - cada skill tem agents/openai.yaml (metadados de UI do Codex);
 - manifests de Claude Code, Codex e Gemini têm o mesmo nome e versão;
 - o CHANGELOG.md tem uma entrada e o README.md mostra a versão atual;
+- templates de harness (skills/*/assets/harness/) têm frontmatter com name igual ao arquivo
+  (agentes) ou à pasta (skills) e description;
 - install.ps1 é ASCII puro, sem BOM (o `irm | iex` quebra com BOM e o PowerShell 5.1
   lê arquivos sem BOM como ANSI).
 
@@ -86,6 +88,24 @@ def check_skill(skill_dir: Path, skills_root: Path) -> List[str]:
     return errors
 
 
+def check_harness(skills_root: Path) -> List[str]:
+    errors: List[str] = []
+    for harness in sorted(skills_root.glob("*/assets/harness")):
+        files = [(f, f.stem) for f in sorted((harness / "agents").glob("*.md"))]
+        files += [(f, f.parent.name) for f in sorted((harness / "skills").glob("*/SKILL.md"))]
+        for path, expected in files:
+            label = str(path.relative_to(skills_root))
+            meta = parse_frontmatter(path.read_text(encoding="utf-8"))
+            if meta is None:
+                errors.append(f"{label}: frontmatter ausente ou malformado")
+                continue
+            if meta.get("name") != expected:
+                errors.append(f"{label}: name '{meta.get('name', '')}' deveria ser '{expected}'")
+            if not meta.get("description"):
+                errors.append(f"{label}: description ausente")
+    return errors
+
+
 def dig(data, path: Tuple) -> Optional[str]:
     for key in path:
         try:
@@ -129,6 +149,7 @@ def validate(root: Path) -> List[str]:
         errors.append("nenhuma skill encontrada")
     for skill_dir in skill_dirs:
         errors.extend(check_skill(skill_dir, skills_root))
+    errors.extend(check_harness(skills_root))
 
     installer = root / "install.ps1"
     if installer.exists():

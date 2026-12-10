@@ -5,13 +5,20 @@ Uso:
     python3 check_specs.py specs/ABC-123 [specs/ABC-124 ...]
     python3 check_specs.py --all specs
 
+Formatos aceitos:
+- completo: spec.md + plan.md + tasks.md (impact.md opcional);
+- enxuto: só spec.md, com as seções "## Plano", "## Tarefas" e "## Evidências" dentro dele;
+- migração: spec.md + migration.md, com os lotes como tarefas na seção "## Lotes";
+- modo rápido: só tasks.md.
+
 Regras:
 - Modo rápido: pasta com somente tasks.md é aceita.
 - spec.md precisa de "Status:" e de pelo menos um critério CA-n.
 - Tarefa marcada [x] exige spec com Status APROVADA.
 - Spec APROVADA não pode ter perguntas abertas.
 - Com plan.md, cada CA-n da spec deve aparecer no plano.
-- Com todas as tarefas concluídas, cada CA-n deve ter evidência preenchida em tasks.md.
+- Com todas as tarefas concluídas, cada CA-n deve ter evidência preenchida (tabela de evidências;
+  na migração, citado em um lote concluído).
 
 Sai com código 1 se houver erro; avisos não falham.
 """
@@ -59,26 +66,48 @@ def evidenced_criteria(tasks: str) -> Set[str]:
     return found
 
 
+def done_lot_criteria(migration: str) -> Set[str]:
+    """CA-n citados em lotes concluídos ('- [x] ...') da seção Lotes."""
+    found: Set[str] = set()
+    for line in section(migration, "Lotes").splitlines():
+        if re.match(r"^\s*-\s*\[[xX]\]", line):
+            found.update(CA_RE.findall(line))
+    return found
+
+
 def check(spec_dir: Path) -> Tuple[List[str], List[str]]:
     errors: List[str] = []
     warnings: List[str] = []
-    spec_file, plan_file, tasks_file = (spec_dir / n for n in ("spec.md", "plan.md", "tasks.md"))
+    files = {n: spec_dir / n for n in ("spec.md", "plan.md", "tasks.md", "migration.md")}
 
     if not spec_dir.is_dir():
         return [f"pasta não encontrada: {spec_dir}"], []
 
-    tasks = tasks_file.read_text(encoding="utf-8") if tasks_file.exists() else ""
-    marks = TASK_RE.findall(tasks)
-    done = sum(1 for m in marks if m.lower() == "x")
+    def read(name: str) -> str:
+        return files[name].read_text(encoding="utf-8") if files[name].exists() else ""
 
-    if not spec_file.exists():
-        if tasks_file.exists() and not plan_file.exists():
+    if not files["spec.md"].exists():
+        if files["tasks.md"].exists() and not files["plan.md"].exists():
             warnings.append("modo rápido: só tasks.md (confirme que a mudança é trivial)")
         else:
             errors.append("spec.md ausente")
         return errors, warnings
 
-    spec = spec_file.read_text(encoding="utf-8")
+    spec = read("spec.md")
+    migration = read("migration.md")
+    embedded_tasks = section(spec, "Tarefas")
+    if files["tasks.md"].exists():
+        mode, tasks = "completo", read("tasks.md")
+    elif migration:
+        mode, tasks = "migração", section(migration, "Lotes")
+    elif embedded_tasks:
+        mode, tasks = "enxuto", embedded_tasks
+    else:
+        mode, tasks = "completo", ""
+
+    marks = TASK_RE.findall(tasks)
+    done = sum(1 for m in marks if m.lower() == "x")
+
     status_match = STATUS_RE.search(spec)
     status = status_match.group(1).upper() if status_match else ""
     criteria = sorted(set(CA_RE.findall(section(spec, "Critérios de aceite"))))
@@ -94,23 +123,29 @@ def check(spec_dir: Path) -> Tuple[List[str], List[str]]:
     if done and status != "APROVADA":
         errors.append(f"{done} tarefa(s) concluída(s) com spec em status '{status or '?'}'")
 
-    if plan_file.exists():
-        plan = plan_file.read_text(encoding="utf-8")
-        missing = [c for c in criteria if c not in plan]
+    plan_text = read("plan.md") if files["plan.md"].exists() else section(spec, "Plano")
+    if files["plan.md"].exists() or (mode == "enxuto" and plan_text.strip()):
+        where = "plan.md" if files["plan.md"].exists() else "seção Plano do spec.md"
+        missing = [c for c in criteria if c not in plan_text]
         if missing:
-            errors.append(f"critérios sem estratégia de teste no plan.md: {missing}")
-    elif status == "APROVADA":
-        warnings.append("spec aprovada sem plan.md")
+            errors.append(f"critérios sem estratégia de teste em {where}: {missing}")
+    elif status == "APROVADA" and mode != "migração":
+        warnings.append("spec aprovada sem plano (plan.md ou seção Plano)")
 
-    if not tasks_file.exists():
+    if not tasks:
         if status == "APROVADA":
-            warnings.append("tasks.md ainda não criado")
+            warnings.append("tarefas ainda não criadas (tasks.md, seção Tarefas ou migration.md)")
     elif marks and done == len(marks):
-        missing = [c for c in criteria if c not in evidenced_criteria(tasks)]
+        if mode == "migração":
+            evidenced = done_lot_criteria(migration)
+        else:
+            evidenced = evidenced_criteria(read("tasks.md") if mode == "completo" else spec)
+        missing = [c for c in criteria if c not in evidenced]
         if missing:
             errors.append(f"todas as tarefas concluídas, mas sem evidência para: {missing}")
     elif marks:
-        warnings.append(f"{len(marks) - done} de {len(marks)} tarefa(s) pendente(s)")
+        label = "lote(s)" if mode == "migração" else "tarefa(s)"
+        warnings.append(f"{len(marks) - done} de {len(marks)} {label} pendente(s)")
 
     return errors, warnings
 

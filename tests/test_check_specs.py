@@ -91,6 +91,60 @@ class CheckSpecsTest(unittest.TestCase):
         errors, _ = check_specs.check(self.dir)
         self.assertIn("spec.md ausente", errors)
 
+    def test_lean_single_file_passes(self):
+        lean = SPEC_OK + """
+## Plano
+| CA-1 | t1 |
+| CA-2 | t2 |
+
+## Tarefas
+- [x] T1 (CA-1)
+- [x] T2 (CA-2)
+
+## Evidências
+| Critério | Evidência |
+|---|---|
+| CA-1 | widget test passou |
+| CA-2 | golden passou |
+"""
+        self.write("spec.md", lean)
+        self.assertEqual(check_specs.check(self.dir), ([], []))
+
+    def test_lean_missing_plan_criterion_and_evidence_fails(self):
+        lean = SPEC_OK + """
+## Plano
+| CA-1 | t1 |
+
+## Tarefas
+- [x] T1 (CA-1)
+
+## Evidências
+| Critério | Evidência |
+|---|---|
+| CA-1 | ok |
+| CA-2 | |
+"""
+        self.write("spec.md", lean)
+        errors, _ = check_specs.check(self.dir)
+        self.assertTrue(any("CA-2" in e and "seção Plano" in e for e in errors))
+        self.assertTrue(any("evidência" in e and "CA-2" in e for e in errors))
+
+    def test_migration_lots_count_as_tasks(self):
+        self.write("spec.md", SPEC_OK)
+        self.write("migration.md", "## Lotes\n- [x] L0 Fundação\n- [x] L1 Login (CA-1)\n- [ ] L2 Perfil (CA-2)\n")
+        errors, warnings = check_specs.check(self.dir)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("1 de 3 lote(s)" in w for w in warnings))
+        self.write("migration.md", "## Lotes\n- [x] L1 Login (CA-1)\n- [x] L2 Perfil\n")
+        errors, _ = check_specs.check(self.dir)
+        self.assertTrue(any("evidência" in e and "CA-2" in e for e in errors))
+
+    def test_migration_lots_require_approved_spec(self):
+        self.write("spec.md", SPEC_OK.replace("APROVADA", "RASCUNHO"))
+        self.write("migration.md", "## Lotes\n- [x] L1 (CA-1)\n")
+        errors, _ = check_specs.check(self.dir)
+        self.assertTrue(any("RASCUNHO" in e for e in errors))
+
     def test_cli_exit_codes(self):
         script = ROOT / "skills" / "kit-sdd" / "scripts" / "check_specs.py"
         self.write("spec.md", SPEC_OK)
