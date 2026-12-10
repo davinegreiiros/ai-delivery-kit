@@ -10,7 +10,8 @@ conhecida começam por `kit-systematic-debugging`.
 
 - Regras inegociáveis: [.kit/constitution.md](.kit/constitution.md)
 - Documentação do sistema: [docs/README.md](docs/README.md)
-- Especificações por mudança: `specs/<ID>/` (`spec.md`, `impact.md`, `plan.md`, `tasks.md`)
+- Especificações por mudança: `specs/<ID>/` — `spec.md` único no modo enxuto; `spec.md` +
+  `migration.md` em migrações; `spec.md`, `impact.md`, `plan.md`, `tasks.md` em risco alto
 
 Se as skills `kit-*` não estiverem instaladas no seu cliente, siga o mesmo ciclo manualmente:
 spec aprovada → impacto → plano e tarefas → testes antes/depois → revisão.
@@ -20,7 +21,9 @@ spec aprovada → impacto → plano e tarefas → testes antes/depois → revis�
 | Ação | Comando |
 |---|---|
 | Instalar dependências | |
-| Rodar testes | |
+| Testes afetados (iteração) | |
+| Rodar testes (suíte completa) | |
+| Análise estática / tipos | |
 | Lint/format | |
 | Rodar localmente | |
 

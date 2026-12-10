@@ -3,7 +3,7 @@
 [![ci](https://github.com/davinegreiiros/ai-delivery-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/davinegreiiros/ai-delivery-kit/actions/workflows/ci.yml)
 [![licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-> **Status:** versão 1.0.1 · licença MIT · Claude Code, Codex, Gemini CLI, Antigravity, GitHub Copilot e Cursor
+> **Status:** versão 1.1.0 · licença MIT · Claude Code, Codex, Gemini CLI, Antigravity, GitHub Copilot e Cursor
 
 Kit de **Spec-Driven Development (SDD)** para agentes de código. Ensina o agente a especificar,
 mapear impacto, planejar, testar, depurar, revisar e documentar **antes** de declarar uma tarefa
@@ -13,8 +13,11 @@ As skills seguem o padrão aberto [Agent Skills](https://agentskills.io) (`SKILL
 mesmas instruções funcionam em todos os clientes; muda só onde cada um procura as skills.
 
 ```
-pedido ─► spec.md ─(aprovação)─► impact.md ─► plan.md + tasks.md ─(aprovação se risco)─►
-          baseline de testes ─► código + testes ─► test guard final ─► check_specs ─► review
+pedido ─► triagem ─┬─ trivial ─────► tasks.md ─► código + testes afetados
+                   ├─ risco baixo/médio (modo enxuto) ─► spec.md único (spec + plano + tarefas)
+                   ├─ risco alto ──► spec.md ─► impact.md ─► plan.md + tasks.md
+                   └─ migração ────► spec.md + migration.md (inventário, equivalências, lotes)
+          (aprovação da spec) ─► código + testes afetados ─► test guard final ─► check_specs ─► review
 ```
 
 ## Resultado esperado
@@ -24,7 +27,7 @@ Depois de adotar o kit, cada repositório tem:
 - `AGENTS.md` — contrato curto para humanos e agentes (com `CLAUDE.md` e `GEMINI.md` apontando para ele);
 - `.kit/constitution.md` — regras inegociáveis do projeto;
 - `docs/` — o sistema como ele é hoje, com decisões em `docs/adr/`;
-- `specs/<ID>/` — spec, impacto, plano, tarefas e evidências de cada mudança;
+- `specs/<ID>/` — spec, plano, tarefas e evidências de cada mudança (um arquivo só no modo enxuto);
 - código, testes e documentação atualizados no mesmo PR.
 
 ## Skills
@@ -43,7 +46,18 @@ Depois de adotar o kit, cada repositório tem:
 | `kit-code-review` | Revisão do diff contra a spec antes do PR |
 | `kit-system-mapping` | Documentar um sistema existente (brownfield) em `docs/` |
 
-Packs de stack (Flutter, Node.js/TypeScript, Python) ajudam o bootstrap a preencher comandos e regras.
+Packs de stack ajudam o bootstrap a preencher comandos (inclusive o de rodar **só os testes
+afetados**), critérios de aceite de tela e regras: Flutter, React Native/Expo, iOS nativo, Android
+nativo, front-end web, Node.js/TypeScript e Python.
+
+### Harness de agentes (Claude Code)
+
+O `kit-project-bootstrap` pode instalar no projeto um harness pronto: o orquestrador
+`app-orchestrator` (porta de entrada com triagem) e três subagentes — `app-scout` (lê e resume o
+impacto), `app-builder` (implementa uma tarefa ou lote) e `app-verifier` (QA independente). O
+trabalho pesado de leitura e testes roda fora da conversa principal e volta como resumo curto,
+o que reduz bastante o consumo de tokens em features contínuas e migrações. Em clientes sem
+subagentes, os mesmos papéis rodam na própria conversa.
 
 ## Instalação
 

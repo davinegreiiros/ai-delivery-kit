@@ -32,6 +32,12 @@ class ValidateKitTest(unittest.TestCase):
         errors = validate_kit.validate(self.root)
         self.assertTrue(any("difere do nome da pasta" in e for e in errors))
 
+    def test_harness_agent_name_must_match_file(self):
+        path = self.root / "skills/kit-project-bootstrap/assets/harness/agents/app-scout.md"
+        path.write_text(path.read_text(encoding="utf-8").replace("name: app-scout", "name: x"), encoding="utf-8")
+        errors = validate_kit.validate(self.root)
+        self.assertTrue(any("app-scout.md" in e and "deveria ser 'app-scout'" in e for e in errors))
+
     def test_missing_reference_is_reported(self):
         (self.root / "skills" / "kit-sdd" / "assets" / "plan.md").unlink()
         errors = validate_kit.validate(self.root)
