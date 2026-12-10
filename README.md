@@ -57,7 +57,8 @@ O `kit-project-bootstrap` pode instalar no projeto um harness pronto: o orquestr
 impacto), `app-builder` (implementa uma tarefa ou lote) e `app-verifier` (QA independente). O
 trabalho pesado de leitura e testes roda fora da conversa principal e volta como resumo curto,
 o que reduz bastante o consumo de tokens em features contínuas e migrações. Em clientes sem
-subagentes, os mesmos papéis rodam na própria conversa.
+subagentes, os mesmos papéis rodam na própria conversa. Hooks opcionais bloqueiam edição de
+arquivos gerados e de segredos e formatam cada arquivo editado, sem custo de tokens.
 
 ## Instalação
 

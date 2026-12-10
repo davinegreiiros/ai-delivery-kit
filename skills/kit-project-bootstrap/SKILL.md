@@ -61,6 +61,19 @@ conversa principal — é o que mais reduz tokens em trabalho contínuo e em mig
   diferença e pergunte.
 - Mudanças futuras no harness ganham uma linha no histórico da seção do `CLAUDE.md`.
 
+**Hooks (opcional, pergunte):** código que roda sempre, sem gastar tokens — bloqueia edição de
+arquivos gerados e de segredos, e formata cada arquivo editado com o formatador da stack
+(`dart format`, prettier do projeto, ktlint, swift-format, ruff) quando instalado.
+
+| Arquivo no projeto | Origem |
+|---|---|
+| `.claude/hooks/guard.py` | `assets/harness/hooks/guard.py` |
+| `.claude/settings.json` | `assets/harness/settings.json` |
+
+Já existe `.claude/settings.json`? **Mescle** as entradas de `hooks`, sem apagar as existentes.
+Requer `python3` no PATH (no Windows, troque por `python` ou `py` no comando). Não coloque testes
+em hooks: são lentos e a saída gasta contexto.
+
 ## 5. CI (opcional, pergunte)
 
 Projeto no GitHub? Ofereça copiar `assets/github-workflow.yml` para

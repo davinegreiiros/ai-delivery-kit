@@ -15,6 +15,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   (testes afetados, critérios de tela, acessibilidade, golden, migrações comuns).
 - Harness para Claude Code em `kit-project-bootstrap/assets/harness/`: `app-orchestrator`,
   `app-scout`, `app-builder`, `app-verifier` e a seção do `CLAUDE.md`; novo passo no bootstrap.
+- Hooks opcionais do harness (`assets/harness/hooks/guard.py` + `settings.json`): bloqueiam
+  edição de arquivos gerados e de segredos e formatam o arquivo editado com o formatador da stack.
 - `validate_kit.py` valida o frontmatter dos templates do harness.
 
 ### Alterado
