@@ -31,7 +31,8 @@ Arquivos alterados: <lista>
 Testes: <comando> → <passou/falhou, n testes>
 Fora de escopo encontrado: <itens ou "nada">
 ```
-Marque `[x]` na tarefa/lote no artefato da spec somente se os testes afetados passaram.
+Não marque `[x]` na tarefa/lote: quem marca é o orquestrador, só depois do `APROVADO` do
+`app-verifier`. Assim um "continue" nunca pula trabalho reprovado.
 
 ## Erros
 Teste falha após 2 tentativas de correção → pare e devolva a falha resumida (até 10 linhas da saída).

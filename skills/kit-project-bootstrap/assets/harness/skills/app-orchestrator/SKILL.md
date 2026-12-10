@@ -54,7 +54,8 @@ Para cada tarefa/lote sem `[x]`, em ordem:
 2. Chame `app-verifier` com: ID, tarefa, arquivos alterados.
 3. `REPROVADO` → devolva os problemas ao `app-builder` **uma vez**. Reprovou de novo → pare e
    mostre ao usuário o veredito (não tente indefinidamente).
-4. `APROVADO` → registre a evidência de uma linha no artefato da spec e siga.
+4. `APROVADO` → marque `[x]` e registre a evidência de uma linha no artefato da spec; só então
+   siga. Só o orquestrador marca `[x]`, e somente após `APROVADO` — tarefa reprovada fica `[ ]`.
 
 Passe aos subagentes **caminhos e IDs**, não conteúdo: eles leem `specs/<ID>/` direto. Não copie
 artefatos da spec para outro lugar.
