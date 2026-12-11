@@ -34,8 +34,8 @@ Depois de adotar o kit, cada repositório tem:
 
 | Skill | Quando o agente usa |
 |---|---|
-| `kit-sdd` | **Automaticamente** em qualquer mudança de código; orquestra as demais |
-| `kit-project-bootstrap` | Preparar um repositório: `AGENTS.md`, pontes por cliente, constituição, `docs/`, `specs/` |
+| `kit-sdd` | **Automaticamente** em qualquer mudança de código; orquestra as demais. Escolhe o modo pelo risco: rápido, enxuto (um `spec.md`), completo ou trilha de migração |
+| `kit-project-bootstrap` | Preparar um repositório: `AGENTS.md`, pontes por cliente, constituição, `docs/`, `specs/`; opcionalmente o harness e os hooks do Claude Code |
 | `kit-issue-intake` | Transformar um issue/card (GitHub, GitLab, Jira, Linear) em rascunho de spec |
 | `kit-change-impact` | Mapear o que a mudança afeta antes de planejar |
 | `kit-contract-first` | Mudança em API, evento ou schema compartilhado |
@@ -179,13 +179,25 @@ No Windows, dentro do clone: `powershell -ExecutionPolicy Bypass -File .\install
 
    Ele cria `AGENTS.md` (lido por Codex, Copilot e Cursor), `CLAUDE.md` e `GEMINI.md` (que
    importam o `AGENTS.md`), `.kit/constitution.md`, `.kit/quality.json`, `docs/` e `specs/`.
+   No Claude Code, ele também oferece instalar o harness (`app-orchestrator` e os agentes
+   `app-scout`, `app-builder`, `app-verifier`) e os hooks. Para pedir direto:
+
+   > Use o kit-project-bootstrap e instale o harness com os hooks. Não faça commit.
 2. Revise a constituição e os comandos detectados.
 3. Peça mudanças normalmente — o agente segue o fluxo sozinho. Exemplos:
    - "Implemente o issue #42."
    - "O login está falhando no Android, investigue."
+   - "Atualize o Flutter e troque a navegação para go_router." (trilha de migração)
    - "Adicione filtro por data na listagem de pedidos."
 
-Mudanças triviais usam o **modo rápido** (só `tasks.md`), sem burocracia.
+O tamanho da documentação acompanha o risco:
+
+| Mudança | Artefatos em `specs/<ID>/` |
+|---|---|
+| Trivial (texto, typo) | **modo rápido**: só `tasks.md` |
+| Feature ou ajuste de risco baixo/médio | **modo enxuto**: um `spec.md` com spec, plano, tarefas e evidências |
+| Risco alto (auth, pagamento, contrato público) | `spec.md`, `impact.md`, `plan.md`, `tasks.md` |
+| Migração, reescrita, troca de stack/SDK | `spec.md` + `migration.md` (inventário, equivalências, lotes) |
 
 ### Gates automáticos
 
@@ -195,6 +207,7 @@ plugins do cliente. No Windows, troque `python3` por `python` (ou `py`) e `~/` p
 
 ```bash
 # rastreabilidade: spec aprovada, CA-n com teste no plano e evidência no fim
+# (aceita os formatos completo, enxuto e de migração)
 python3 ~/.ai-delivery-kit/skills/kit-sdd/scripts/check_specs.py --all specs
 
 # testes e cobertura antes/depois (configurado em .kit/quality.json)
@@ -210,7 +223,8 @@ começa informativo e pode virar bloqueante.
 1. **Comece informativo.** Torne um gate bloqueante só depois de ver que ele não gera falsos positivos.
 2. **Preserve o que existe.** Documentação correta é auditada e completada, não reescrita.
 3. **Código, spec e docs no mesmo PR** quando o comportamento muda.
-4. **Proporcional ao risco.** Mudança trivial usa o modo rápido; risco alto exige plano aprovado.
+4. **Proporcional ao risco.** Mudança trivial usa o modo rápido, risco baixo/médio o modo enxuto;
+   risco alto exige plano aprovado. Durante a iteração, rode só os testes afetados.
 5. **Evidência acima de opinião.** Achados e docs citam arquivo e símbolo, não só número de linha.
 
 ## Estrutura do repositório
